@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KudlaFinder</title>
+  <style>
+    /* ---------- Base ---------- */
+    :root{
+      --accent:#d48806;
+      --card-bg: #fff;
+      --muted:#666;
+      --page-pad: 40px;
+    }
+    *{box-sizing:border-box}
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #fff9f9, #d7d7e0);
+      color: #333;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid #e6e6e6;
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    nav a {
+      margin: 0 10px;
+      text-decoration: none;
+      color: #555;
+      font-size: 14px;
+    }
+    nav a:hover { color: var(--accent); }
+
+    .container { max-width: 1100px; margin: auto; padding: var(--page-pad); }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      align-items: center;
+      gap: 40px;
+    }
+    .hero-title {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .accent { color: var(--accent); }
+
+    .hero-img img {
+      width: 100%;
+      height: 320px;
+      object-fit: cover;
+      border-radius: 16px;
+      transition: 0.3s;
+      border: 1px solid #eee;
+      background: #f3f3f3;
+    }
+    .hero-img img:hover { transform: scale(1.03); }
+
+    /* ---------- Cards / Blog ---------- */
+    .card-list { margin-top: 40px; display: grid; gap: 20px; }
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 15px;
+      border: 1px solid #eee;
+      display: flex;
+      gap: 15px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      align-items: stretch;
+    }
+    .card img {
+      width: 120px;
+      height: 90px;
+      object-fit: cover;
+      border-radius: 10px;
+      flex-shrink: 0;
+      background:#f6f6f6;
+    }
+    .card-content {
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+    .card-title { font-weight: bold; margin-bottom:6px; }
+    .card-excerpt { font-size: 14px; color: var(--muted); }
+
+    /* ---------- Grid (Blog + Sidebar) ---------- */
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 30px;
+    }
+
+    .sidebar-box {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #eee;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      font-size: 14px;
+    }
+
+    /* ---------- Destinations / Guides layout with equal-height cards ---------- */
+    .dest-grid, .guides-grid {
+      margin-top:25px;
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+      gap:20px;
+      align-items:stretch;
+    }
+    .place-card, .guide-card {
+      background:white;
+      border-radius:12px;
+      border:1px solid #eee;
+      overflow:hidden;
+      box-shadow:0 2px 6px rgba(0,0,0,0.08);
+      display:flex;
+      flex-direction:column;
+      min-height: 200px; /* baseline height, will expand */
+    }
+    .place-card img, .guide-card img { width:100%; height:160px; object-fit:cover; flex-shrink:0; background:#f4f4f4; }
+    .place-card .card-body, .guide-card .card-body {
+      padding:15px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      flex:1;
+    }
+    .place-card h3, .guide-card h3 { margin:0 0 8px 0; }
+    .place-card p, .guide-card p { margin:0; color:var(--muted); }
+
+    /* ---------- Contact Form ---------- */
+    .contact-wrap {
+      padding:30px;
+      border-radius:15px;
+      border:1px solid #eee;
+      background:white;
+      box-shadow:0 2px 8px rgba(0,0,0,0.08);
+      max-width:600px;
+    }
+    .contact-wrap input, .contact-wrap textarea {
+      padding:12px 15px;
+      border-radius:8px;
+      border:1px solid #ccc;
+      font-size:14px;
+      width:100%;
+      outline:none;
+      background:white;
+    }
+    .contact-wrap textarea { height:140px; resize:none; }
+    .contact-send {
+      padding:12px;
+      background:var(--accent);
+      color:white;
+      border:none;
+      border-radius:8px;
+      font-size:15px;
+      cursor:pointer;
+      width:100%;
+      margin-top:6px;
+    }
+
+    /* ---------- Floating Tab & Filter bars (namespace: kf-) ---------- */
+    #kf-tabbar {
+      position: fixed;
+      right: 18px;
+      bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 9999;
+      user-select: none;
+    }
+    #kf-tabbar button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,0.06);
+      background: rgba(255,255,255,0.97);
+      box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+      cursor: pointer;
+      font-size: 13px;
+      color: #333;
+      transition: transform .12s ease, background .12s ease;
+      width: 140px;
+      text-align: left;
+    }
+    #kf-tabbar button:hover { transform: translateY(-3px); }
+    #kf-tabbar button.kf-active {
+      background: linear-gradient(90deg,#fff6ec,#fff0df);
+      border-color: rgba(212,136,6,0.2);
+      color: #b35800;
+      box-shadow: 0 8px 20px rgba(212,136,6,0.06);
+    }
+    #kf-filterbar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 22px;
+      display: flex;
+      gap: 8px;
+      z-index: 9998;
+      align-items: center;
+      padding: 6px;
+      background: rgba(255,255,255,0.95);
+      border-radius: 12px;
+      border: 1px solid #eee;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+      font-size: 13px;
+    }
+    #kf-filterbar button {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,0.06);
+      background: white;
+      cursor: pointer;
+    }
+    #kf-filterbar button.kf-filter-active {
+      background: linear-gradient(90deg,#fff6ec,#fff0df);
+      color: #b35800;
+      border-color: rgba(212,136,6,0.16);
+    }
+    .kf-icon { width:18px; height:18px; display:inline-block; border-radius:4px; background: linear-gradient(180deg,#ffdca7,#d48806); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 800px){
+      .grid { grid-template-columns: 1fr; }
+      .hero-img img { height:220px; }
+      header { padding:12px 18px; }
+      .container { padding: 20px; }
+      #kf-tabbar { left:50%; right:auto; transform:translateX(-50%); bottom:14px; flex-direction:row; padding:0 6px; }
+      #kf-tabbar button { width:auto; padding:8px 10px; font-size:12px; border-radius:10px; }
+      #kf-filterbar { bottom:64px; left:50%; transform:translateX(-50%); }
+    }
+
+    @media (max-width:420px){
+      .hero-title { font-size:26px; }
+      .place-card, .guide-card { min-height:170px; }
+    }
+/* Large featured post card (same size as destinations) */
+.card.feature-post{
+  display:flex;
+  flex-direction:column;
+  min-height:260px;
+  border-radius:12px;
+  overflow:hidden;
+  padding:0;
+  border:1px solid rgba(255,255,255,0.05);
+  background:rgba(255,255,255,0.02);
+}
+
+.card.feature-post img{
+  width:100%;
+  height:170px;
+  object-fit:cover;
+}
+
+.card.feature-post .card-content{
+  padding:15px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+
+
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">KudlaFinder</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#blog">Blog</a>
+    <a href="#destinations">Destinations</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div>
+      <h1 class="hero-title">Discover Mangalore — <span class="accent">local</span> stories & hidden spots</h1>
+      <p style="margin-top: 10px; font-size: 16px; color:#666;">Explore beaches, temples, cuisines and local experiences in Kudla.</p>
+    </div>
+
+    <div class="hero-img">
+      <img src="image copy 3.png" alt="Mangalore hero image" />
+    </div>
+  </section>
+
+  <!-- Blog + Sidebar -->
+  <section class="grid" id="blog" style="margin-top:50px;">
+
+    <!-- LEFT: BLOG LIST -->
+
+   <!-- FEATURED POST (big image card) -->
+<div class="card feature-post" data-tags="featured">
+  <img src="img10.jpg" alt="Featured post image" />
+  <div class="card-content">
+    <div class="card-title">Featured Mangalore Story</div>
+    <div class="card-excerpt">A special highlight from Kudla — full story inside.</div>
+  </div>
+</div>
+
+
+        <div class="card" data-tags="food beach">
+          <img src="image.png" alt="Coastal cuisine" />
+          <div class="card-content">
+            <div>
+              <div class="card-title">Coastal Cuisine Trail</div>
+              <div class="card-excerpt">From ghee roast to neer dosa — Kudla's best food experiences.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-tags="temple heritage">
+          <img src="image copy 2.png" alt="Temple walks" />
+          <div class="card-content">
+            <div>
+              <div class="card-title">Hidden Temple Walks</div>
+              <div class="card-excerpt">Explore the most peaceful corners of the city.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-tags="beach sunset">
+          <img src="image copy.png" alt="Sunset at Panambur" />
+          <div class="card-content">
+            <div>
+              <div class="card-title">Sunset at Panambur</div>
+              <div class="card-excerpt">Chill evenings and boat silhouettes across golden waters.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT: SIDEBAR -->
+    <div class="sidebar-box">
+      <h3>Popular Destinations</h3>
+      <ul style="margin-top:10px; line-height:1.7;">
+        <li>Panambur Beach — sunsets & waves</li>
+        <li>Mangaladevi Temple — history & culture</li>
+        <li>Sullia Hills — peaceful drives</li>
+      </ul>
+
+      <h3 style="margin-top:20px;">Subscribe</h3>
+      <input id="emailInput" placeholder="Enter email" style="padding:8px; width:100%; border-radius:8px; border:1px solid #ddd; margin-top:5px;" />
+      <button id="joinBtn" style="margin-top:10px; width:100%; padding:10px; background:var(--accent); color:white; border:none; border-radius:8px;">Join</button>
+    </div>
+
+  </section>
+
+</div>
+
+<!-- About Section -->
+<section id="about" style="padding:60px 40px; max-width:1100px; margin:auto;">
+  <h2 style="font-size:28px; font-weight:bold;">About KudlaFinder</h2>
+  <p style="margin-top:10px; color:#666; max-width:700px;">
+    KudlaFinder is a simple Mangalore-based guide created to help people explore hidden gems,
+    beaches, temples, food spots, and local culture. Our goal is to give you a clean and easy
+    browsing experience to discover Kudla like a true local.
+  </p>
+</section>
+
+<!-- Destination Section -->
+<section id="destinations" style="padding:60px 40px; max-width:1100px; margin:auto;">
+  <h2 style="font-size:28px; font-weight:bold;">Destinations</h2>
+  <p style="margin-top:10px; color:#666;">Popular places across Kudla – beaches, temples, parks, heritage sites & shopping spots.</p>
+
+  <div class="dest-grid">
+
+    <div class="place-card">
+      <img src="image copy.png" alt="Panambur" />
+      <div class="card-body">
+        <div>
+          <h3>Panambur Beach</h3>
+          <p>Golden sunsets, beach activities, clean shoreline.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card">
+      <img src="image copy 4.png" alt="Kadri Temple" />
+      <div class="card-body">
+        <div>
+          <h3>Kadri Temple</h3>
+          <p>Historic Lord Manjunatha temple on a peaceful hill.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card">
+      <img src="image copy 5.png" alt="Pilikula Park" />
+      <div class="card-body">
+        <div>
+          <h3>Pilikula Park</h3>
+          <p>Eco-park with zoo, boating, gardens and heritage village.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card">
+      <img src="image copy 8.png" alt="Mangaladevi Temple" />
+      <div class="card-body">
+        <div>
+          <h3>Mangaladevi Temple</h3>
+          <p>Ancient temple that gave Mangalore its name. Peaceful and culturally rich.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card">
+      <img src="image copy 6.png" alt="St. Aloysius Chapel" />
+      <div class="card-body">
+        <div>
+          <h3>St. Aloysius Chapel</h3>
+          <p>Famous for its incredible paintings and stunning historic artwork.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="place-card">
+      <img src="image copy 7.png" alt="City Center Mall" />
+      <div class="card-body">
+        <div>
+          <h3>City Center Mall</h3>
+          <p>Popular spot for shopping, movies, food court and weekend hangouts.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Guides Section -->
+<section id="guides" style="padding:60px 40px; max-width:1100px; margin:auto;">
+  <h2 style="font-size:28px; font-weight:bold;">Travel Guides</h2>
+  <p style="margin-top:10px; color:#666; max-width:700px;">Handpicked guides to help you explore Kudla like a local.</p>
+
+  <div class="guides-grid">
+    <div class="guide-card">
+      <img src="image.png" alt="Beach Guide" />
+      <div class="card-body">
+        <div>
+          <h3>Food Lover’s Guide</h3>
+          <p>Best ghee roast, neer dosa, seafood & hidden cafes.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <img src="image copy 2.png" alt="Temple Trail" />
+      <div class="card-body">
+        <div>
+        
+          <h3>Temple Trail</h3>
+          <p>Heritage temples, history & cultural insights.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <img src="image copy 5.png" alt="Food Guide" />
+      <div class="card-body">
+        <div>
+          <h3>Beach Guide</h3>
+          <p>Best beaches, timings, activities & safety tips.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <img src="image copy 7.png" alt="City Exploration" />
+      <div class="card-body">
+        <div>
+          <h3>City Exploration</h3>
+          <p>Markets, architecture, events & local hotspots.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" style="padding:60px 40px; max-width:1100px; margin:80px auto;">
+  <h2 style="font-size:28px; font-weight:bold; margin-bottom:10px;">Contact Us</h2>
+  <p style="color:#666; margin-bottom:25px; max-width:600px;">
+    Have questions or suggestions? We’d love to hear from you! Fill out the form below.
+  </p>
+
+  <div class="contact-wrap">
+    <form id="contactForm" style="display:flex; flex-direction:column; gap:15px;">
+      <input id="inName" name="name" type="text" placeholder="Your Name" required />
+      <input id="inEmail" name="email" type="email" placeholder="Your Email" required />
+      <textarea id="inMessage" name="message" placeholder="Message" required></textarea>
+      <button type="button" id="sendBtn" class="contact-send">Send</button>
+    </form>
+  </div>
+
+</section>
+
+<footer style="margin-top:60px; text-align:center; padding:20px; border-top:1px solid #ddd; font-size:14px; background: rgba(255,255,255,0.7);">
+  © 2025 KudlaFinder — Made with ♥ in Mangalore
+</footer>
+
+<!-- ===== Floating tabbar + filterbar + scripts ===== -->
+<div id="kf-tabbar" aria-label="KudlaFinder quick tabs">
+  <button data-target="#home" title="Home"><span class="kf-icon" aria-hidden="true"></span> Home</button>
+  <button data-target="#blog" title="Blog"><span class="kf-icon" aria-hidden="true"></span> Blog</button>
+  <button data-target="#destinations" title="Destinations"><span class="kf-icon" aria-hidden="true"></span> Destinations</button>
+  <button data-target="#about" title="About"><span class="kf-icon" aria-hidden="true"></span> About</button>
+  <button data-target="#contact" title="Contact"><span class="kf-icon" aria-hidden="true"></span> Contact</button>
+</div>
+
+<div id="kf-filterbar" role="toolbar" aria-hidden="true" style="display:none;">
+  <button data-filter="all" class="kf-filter-active">All</button>
+  <button data-filter="food">Food</button>
+  <button data-filter="temple">Temple</button>
+  <button data-filter="beach">Beach</button>
+  <button data-filter="sunset">Sunset</button>
+</div>
+
+<script>
+  (function(){
+    const header = document.querySelector('header');
+    const bar = document.getElementById('kf-tabbar');
+    if(!bar) return;
+
+    const buttons = Array.from(bar.querySelectorAll('button[data-target]'));
+    const SCROLL_OFFSET = 12;
+    const sectionIds = buttons.map(b => b.getAttribute('data-target'));
+    const sections = sectionIds.map(id => document.querySelector(id)).filter(Boolean);
+    const filterBar = document.getElementById('kf-filterbar');
+    const filterButtons = Array.from(filterBar.querySelectorAll('button[data-filter]'));
+
+    // Smooth scroll on click
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.querySelector(btn.getAttribute('data-target'));
+        if (target) {
+          const top = target.getBoundingClientRect().top + window.scrollY - SCROLL_OFFSET - (header?.offsetHeight || 0);
+          window.scrollTo({ top, behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Update active tab based on scroll
+    function updateActiveTab() {
+      const middle = window.scrollY + window.innerHeight / 3;
+      let activeIndex = 0;
+      for (let i = 0; i < sections.length; i++) {
+        const s = sections[i];
+        if (!s) continue;
+        const top = s.offsetTop;
+        if (middle >= top) activeIndex = i;
+      }
+      buttons.forEach((b,i) => b.classList.toggle('kf-active', i === activeIndex));
+
+      // Show filter bar only on blog
+      const activeId = sectionIds[activeIndex];
+      if (activeId === '#blog') {
+        filterBar.style.display = 'flex';
+        filterBar.setAttribute('aria-hidden','false');
+      } else {
+        filterBar.style.display = 'none';
+        filterBar.setAttribute('aria-hidden','true');
+        applyFilter('all');
+        filterButtons.forEach(btn => btn.classList.toggle('kf-filter-active', btn.getAttribute('data-filter') === 'all'));
+      }
+    }
+
+    // Filtering logic for blog cards (uses card text + data-tags)
+    function applyFilter(tag) {
+      const cards = Array.from(document.querySelectorAll('.card'));
+      if (!cards.length) return;
+
+      const tagMap = {
+        'all': null,
+        'food': ['food','cuisine','ghee roast','neer dosa','seafood'],
+        'temple': ['temple','kadri','mangaladevi','manjunatha','heritage'],
+        'beach': ['beach','panambur','shoreline'],
+        'sunset': ['sunset','golden']
+      };
+      const keywords = tagMap[tag] || [tag];
+
+      cards.forEach(card => {
+        const title = (card.querySelector('.card-title')?.textContent || '').toLowerCase();
+        const excerpt = (card.querySelector('.card-excerpt')?.textContent || '').toLowerCase();
+        const tagAttr = (card.getAttribute('data-tags') || '').toLowerCase();
+        const text = title + ' ' + excerpt + ' ' + tagAttr;
+        if (!keywords) {
+          card.style.display = '';
+        } else {
+          const matched = keywords.some(k => text.includes(k));
+          card.style.display = matched ? '' : 'none';
+        }
+      });
+    }
+
+    // Filter button clicks
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tag = btn.getAttribute('data-filter');
+        filterButtons.forEach(b => b.classList.toggle('kf-filter-active', b === btn));
+        applyFilter(tag);
+      });
+    });
+
+    // throttled scroll handling
+    updateActiveTab();
+    let t = null;
+    window.addEventListener('scroll', () => {
+      if (t) return;
+      t = setTimeout(() => { updateActiveTab(); t = null; }, 80);
+    });
+
+    // keyboard nav for tabbar
+    bar.addEventListener('keydown', (e) => {
+      const focused = document.activeElement;
+      const idx = buttons.indexOf(focused);
+      if (idx === -1) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        buttons[(idx + 1) % buttons.length].focus();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        buttons[(idx - 1 + buttons.length) % buttons.length].focus();
+      }
+    });
+
+    window.addEventListener('resize', () => updateActiveTab());
+
+    /* ---------- Contact form: fake submit + reset ---------- */
+    const contactForm = document.getElementById('contactForm');
+    const sendBtn = document.getElementById('sendBtn');
+
+    if (sendBtn && contactForm) {
+      sendBtn.addEventListener('click', () => {
+        // Basic validation (required fields)
+        const name = document.getElementById('inName').value.trim();
+        const email = document.getElementById('inEmail').value.trim();
+        const msg = document.getElementById('inMessage').value.trim();
+        if (!name || !email || !msg) {
+          alert('Please fill all required fields before sending.');
+          return;
+        }
+
+        // Simulate submit (here you can integrate real endpoint)
+        // For now show a success toast (alert) and reset
+        alert('Thank you! Your message has been sent.');
+        contactForm.reset();
+
+        // Optionally scroll to top of contact or focus first field
+        document.getElementById('inName').focus();
+      });
+    }
+
+    /* Subscribe button in sidebar */
+    const joinBtn = document.getElementById('joinBtn');
+    const emailInput = document.getElementById('emailInput');
+    if (joinBtn && emailInput) {
+      joinBtn.addEventListener('click', () => {
+        const e = emailInput.value.trim();
+        if (!e) {
+          alert('Please enter an email to subscribe.');
+          emailInput.focus(); return;
+        }
+        alert('Thanks! Subscribed with ' + e);
+        emailInput.value = '';
+      });
+    }
+
+  })();
+</script>
+
+</body>
+</html>
+
+
+
